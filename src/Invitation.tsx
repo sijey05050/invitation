@@ -9,7 +9,6 @@ import {
   Clock3,
   Heart,
   MapPin,
-  Menu,
   UtensilsCrossed,
   X,
 } from 'lucide-react'
@@ -120,42 +119,6 @@ function useRevealSections() {
     sections.forEach((section) => observer.observe(section))
     return () => observer.disconnect()
   }, [])
-}
-
-function Navbar() {
-  const [menuOpen, setMenuOpen] = useState(false)
-  const links = [
-    ['The day', '#details'],
-    ['Our program', '#program'],
-    ['Godparents', '#godparents'],
-    ['Memories', '#gallery'],
-    ['RSVP', '#rsvp'],
-  ]
-
-  return (
-    <header className="site-header">
-      <a className="brand-mark" href="#home" aria-label={`${eventData.babyName} invitation home`}>
-        <span className="brand-initial">R</span>
-        <span className="brand-name">Rya Amira</span>
-      </a>
-      <button
-        className="menu-toggle"
-        type="button"
-        aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
-        aria-expanded={menuOpen}
-        onClick={() => setMenuOpen(!menuOpen)}
-      >
-        {menuOpen ? <X size={21} /> : <Menu size={21} />}
-      </button>
-      <nav className={`main-nav${menuOpen ? ' is-open' : ''}`} aria-label="Main navigation">
-        {links.map(([label, href]) => (
-          <a key={href} href={href} onClick={() => setMenuOpen(false)}>
-            {label}
-          </a>
-        ))}
-      </nav>
-    </header>
-  )
 }
 
 function Hero() {
@@ -548,7 +511,6 @@ export default function Invitation() {
         aria-hidden={entranceState !== 'entered'}
         inert={entranceState !== 'entered'}
       >
-        <Navbar />
         <main>
           <Hero />
           <Welcome />
