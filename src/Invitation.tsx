@@ -163,8 +163,8 @@ function Hero() {
     <section className="hero" id="home" aria-labelledby="hero-title">
       <img
         className="hero-photo"
-        src="https://images.unsplash.com/photo-1511895426328-dc8714191300?auto=format&fit=crop&w=2200&q=88"
-        alt="A family gathered close in a quiet, sunlit moment"
+        src={eventData.invitationArtwork}
+        alt="Rya Amira surrounded by flowers and christening decorations"
       />
       <div className="hero-wash" />
       <div className="hero-frame" aria-hidden="true" />
