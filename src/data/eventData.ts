@@ -23,7 +23,7 @@ export const eventData = {
     'Aldrich Garcia',
     'Earlzie Perez',
     'Junard Secretario',
-    'Cris Justine Ventenila',
+    'Chris Justine Ventenilla',
     'Jordan Sanchez',
     'Jimboy Palisoc',
     'Johnson Malendez',
