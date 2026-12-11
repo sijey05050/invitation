@@ -1,4 +1,5 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useState } from 'react'
+import { motion, useReducedMotion } from 'framer-motion'
 import {
   ArrowDown,
   ArrowLeft,
@@ -19,13 +20,6 @@ type CountdownState =
   | { kind: 'counting'; days: number; hours: number; minutes: number; seconds: number }
   | { kind: 'today' }
   | { kind: 'past' }
-type RSVPSubmission = {
-  guestName: string
-  attendees: number
-  attendance: 'attending' | 'unable'
-  message: string
-}
-
 function parseEventDate(date: string): DateParts {
   const [year, month, day] = date.split('-').map(Number)
   return { year, month, day }
@@ -196,10 +190,10 @@ function Hero() {
   )
 }
 
-function SectionHeading({ eyebrow, title, italic = false }: { eyebrow: string; title: string; italic?: boolean }) {
+function SectionHeading({ eyebrow, title, italic = false }: { eyebrow?: string; title: string; italic?: boolean }) {
   return (
     <div className="section-heading">
-      <p className="eyebrow">{eyebrow}</p>
+      {eyebrow && <p className="eyebrow">{eyebrow}</p>}
       <span className="heading-ornament" aria-hidden="true"><span /></span>
       <h2 className={italic ? 'italic-heading' : ''}>{title}</h2>
     </div>
@@ -424,81 +418,6 @@ function Gallery() {
   )
 }
 
-function RSVP() {
-  const [submission, setSubmission] = useState<RSVPSubmission | null>(null)
-  const [attendance, setAttendance] = useState('attending')
-
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault()
-    const formData = new FormData(event.currentTarget)
-    const response: RSVPSubmission = {
-      guestName: String(formData.get('guestName') ?? '').trim(),
-      attendees: Number(formData.get('attendees') ?? 1),
-      attendance: formData.get('attendance') === 'unable' ? 'unable' : 'attending',
-      message: String(formData.get('message') ?? '').trim(),
-    }
-    if (!response.guestName) return
-    setSubmission(response)
-    event.currentTarget.reset()
-    setAttendance('attending')
-  }
-
-  return (
-    <section className="rsvp section-pad" id="rsvp">
-      <div className="rsvp-layout">
-        <div className="rsvp-intro reveal">
-          <SectionHeading eyebrow="We hope you can join us" title="Kindly reply" italic />
-          <p>Please let our family know if you will be celebrating with us.</p>
-          <div className="rsvp-deadline"><span>RSVP</span><p>We look forward to hearing from you.</p></div>
-        </div>
-        <div className="rsvp-form-wrap reveal">
-          {submission ? (
-            <div className="rsvp-success" role="status">
-              <Heart size={23} strokeWidth={1.4} />
-              <h3>Thank you, {submission.guestName}.</h3>
-              <p>
-                {submission.attendance === 'attending'
-                  ? `You have indicated that ${submission.attendees} ${submission.attendees === 1 ? 'guest' : 'guests'} will attend.`
-                  : 'You have indicated that you are unable to attend.'}{' '}
-                Your reply is shown for this visit only; it is not sent to or stored on a server. Please share it directly with the family.
-              </p>
-              <button className="text-link" type="button" onClick={() => setSubmission(null)}>Send another response <ArrowRight size={14} /></button>
-            </div>
-          ) : (
-            <form className="rsvp-form" onSubmit={handleSubmit}>
-              <label className="form-field">
-                <span>Guest full name <b aria-hidden="true">*</b></span>
-                <input name="guestName" type="text" placeholder="Your name" autoComplete="name" required maxLength={100} />
-              </label>
-              <div className="form-row">
-                <label className="form-field">
-                  <span>Number of attendees <b aria-hidden="true">*</b></span>
-                  <select name="attendees" defaultValue="1" required>
-                    {[1, 2, 3, 4, 5, 6].map((number) => <option value={number} key={number}>{number} {number === 1 ? 'guest' : 'guests'}</option>)}
-                  </select>
-                </label>
-                <label className="form-field">
-                  <span>Will you attend? <b aria-hidden="true">*</b></span>
-                  <select name="attendance" value={attendance} onChange={(event) => setAttendance(event.target.value)} required>
-                    <option value="attending">Gladly accepts</option>
-                    <option value="unable">Regretfully declines</option>
-                  </select>
-                </label>
-              </div>
-              <label className="form-field">
-                <span>A note for the family <small>(optional)</small></span>
-                <textarea name="message" placeholder="Write a little message..." rows={3} maxLength={500} />
-              </label>
-              <button className="button button-sage rsvp-submit" type="submit">Send your reply <ArrowRight size={16} /></button>
-              <p className="privacy-note">Your reply stays in this browser session and is not sent to a server.</p>
-            </form>
-          )}
-        </div>
-      </div>
-    </section>
-  )
-}
-
 function Footer() {
   return (
     <footer className="closing" id="closing">
@@ -515,33 +434,54 @@ function Footer() {
   )
 }
 
-function InvitationEntrance({ opening, onOpen }: { opening: boolean; onOpen: () => void }) {
+function InvitationEntrance({ opening, onOpen, onComplete }: { opening: boolean; onOpen: () => void; onComplete: () => void }) {
   const [artworkLoaded, setArtworkLoaded] = useState(false)
+  const reducedMotion = useReducedMotion()
+  const envelopeTransition = reducedMotion
+    ? { duration: 0.01 }
+    : { duration: 0.9, ease: [0.22, 0.72, 0.2, 1] as const }
 
   return (
-    <section
+    <motion.section
       className={`entrance-overlay${opening ? ' is-opening' : ''}`}
       role="dialog"
       aria-modal="true"
       aria-labelledby="entrance-title"
+      initial={{ opacity: 1 }}
+      animate={{ opacity: opening ? 0 : 1 }}
+      transition={{ duration: reducedMotion ? 0.01 : 0.55, delay: opening && !reducedMotion ? 1.85 : 0, ease: [0.4, 0, 1, 1] }}
+      onAnimationComplete={() => { if (opening) onComplete() }}
     >
       <div className="entrance-frame" aria-hidden="true" />
       <div className="entrance-botanical entrance-botanical-left" aria-hidden="true"><i /><i /><i /><i /></div>
       <div className="entrance-botanical entrance-botanical-right" aria-hidden="true"><i /><i /><i /><i /></div>
       <div className="entrance-content">
         <p className="eyebrow">A little invitation</p>
-        <h1 id="entrance-title">A day to celebrate</h1>
+        <h1 id="entrance-title">You Have Received an Invitation</h1>
         <p className="entrance-intro">We saved a little something just for you.</p>
         <div className="envelope-scene">
-          <button
+          <motion.button
             className="envelope-button"
             type="button"
             onClick={onOpen}
             disabled={opening}
+            animate={opening ? 'open' : 'closed'}
             aria-label={`Open the invitation to ${eventData.babyName}'s Christening`}
           >
             <span className="envelope-back" />
-            <span className={`envelope-letter${artworkLoaded ? ' has-artwork' : ''}`}>
+            <motion.span
+              className={`envelope-letter${artworkLoaded ? ' has-artwork' : ''}`}
+              variants={{
+                closed: { opacity: 0, y: '31%', scale: 0.96, zIndex: 2 },
+                open: {
+                  opacity: 1,
+                  y: '-78%',
+                  scale: 1.025,
+                  zIndex: 6,
+                  transition: { opacity: { duration: 0.25, delay: reducedMotion ? 0 : 0.36 }, y: { ...envelopeTransition, delay: reducedMotion ? 0 : 0.38 }, scale: { ...envelopeTransition, delay: reducedMotion ? 0 : 0.38 }, zIndex: { duration: 0, delay: reducedMotion ? 0 : 0.78 } },
+                },
+              }}
+            >
               <img
                 className="letter-artwork"
                 src={eventData.invitationArtwork}
@@ -557,17 +497,26 @@ function InvitationEntrance({ opening, onOpen }: { opening: boolean; onOpen: () 
                 <span className="letter-date">{eventData.dateLabel}</span>
                 <span className="letter-venue">{eventData.ceremonyTime} · {eventData.church}</span>
               </span>
-            </span>
+            </motion.span>
+            <span className="envelope-fold envelope-fold-left" />
+            <span className="envelope-fold envelope-fold-right" />
             <span className="envelope-pocket" />
-            <span className="envelope-flap" />
-            <span className="envelope-seal" aria-hidden="true">R</span>
-          </button>
+            <motion.span className="envelope-flap" variants={{ closed: { rotateX: 0 }, open: { rotateX: -180 } }} transition={envelopeTransition} />
+            <motion.span
+              className="envelope-seal"
+              aria-hidden="true"
+              variants={{
+                closed: { opacity: 1, x: '-50%', y: '-50%', scale: 1 },
+                open: { opacity: 0, x: '-50%', y: '-50%', scale: 0.65, transition: { duration: reducedMotion ? 0.01 : 0.3 } },
+              }}
+            >✝</motion.span>
+          </motion.button>
         </div>
         <p className="entrance-prompt" aria-live="polite">
-          {opening ? 'With love, the family' : 'Tap the envelope to open'}
+          {opening ? 'With love, the family' : 'Click to Open'}
         </p>
       </div>
-    </section>
+    </motion.section>
   )
 }
 
@@ -585,19 +534,13 @@ export default function Invitation() {
     if (entranceState === 'entered') window.scrollTo(0, 0)
   }, [entranceState])
 
-  useEffect(() => {
-    if (entranceState !== 'opening') return
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    const timeout = window.setTimeout(() => setEntranceState('entered'), reducedMotion ? 50 : 2100)
-    return () => window.clearTimeout(timeout)
-  }, [entranceState])
-
   return (
     <>
       {entranceState !== 'entered' && (
         <InvitationEntrance
           opening={entranceState === 'opening'}
           onOpen={() => setEntranceState('opening')}
+          onComplete={() => setEntranceState('entered')}
         />
       )}
       <div
@@ -614,7 +557,6 @@ export default function Invitation() {
           <EventProgram />
           <Godparents />
           <Gallery />
-          <RSVP />
         </main>
         <Footer />
       </div>

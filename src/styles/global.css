@@ -39,7 +39,7 @@ img { display: block; max-width: 100%; }
   overflow: hidden;
   place-items: center;
   padding: 32px 22px;
-  background: #f5f6ef;
+  background: #f7f4ec;
   color: var(--brown);
   text-align: center;
 }
@@ -62,27 +62,31 @@ img { display: block; max-width: 100%; }
   position: relative;
   display: block;
   width: min(460px, 84vw);
-  aspect-ratio: 1.55;
+  aspect-ratio: 1.62;
   margin: 28px auto 0;
   padding: 0;
   border: 0;
   background: transparent;
   cursor: pointer;
-  perspective: 1000px;
+  perspective: 1200px;
+  transform-style: preserve-3d;
+  animation: envelope-float 2.6s ease-in-out infinite;
   -webkit-tap-highlight-color: transparent;
 }
 .envelope-button:focus-visible { outline: 2px solid var(--olive); outline-offset: 7px; }
 .envelope-button:not(:disabled):hover { filter: brightness(1.025); }
-.envelope-back, .envelope-pocket, .envelope-flap { position: absolute; inset: 0; }
-.envelope-back { z-index: 1; border: 1px solid #aebba4; background: #dce5d8; }
+.envelope-button:disabled { cursor: default; }
+.envelope-back, .envelope-pocket, .envelope-flap, .envelope-fold { position: absolute; inset: 0; }
+.envelope-back { z-index: 1; overflow: hidden; border: 1px solid #cbbda8; border-radius: 3px; background: linear-gradient(145deg,#f4eddf,#e7dcc9); box-shadow: 0 22px 38px rgba(77,66,52,.17), 0 5px 10px rgba(77,66,52,.09); }
+.envelope-back::after { position: absolute; inset: 7px; border: 1px solid rgba(174,143,93,.25); content: ''; }
 .envelope-letter {
   position: absolute;
   z-index: 2;
-  bottom: 1%;
-  left: 12%;
+  top: 4%;
+  left: 17%;
   display: flex;
   width: 66%;
-  height: 120%;
+  height: 116%;
   flex-direction: column;
   align-items: center;
   justify-content: center;
@@ -90,9 +94,9 @@ img { display: block; max-width: 100%; }
   border: 1px solid #d5c7ae;
   background: var(--ivory);
   color: var(--brown);
-  box-shadow: 0 8px 22px rgba(69, 82, 64, .12);
-  opacity: 0;
-  transform: translate3d(0, 35%, 0) scale(.96);
+  box-shadow: 0 12px 26px rgba(69, 58, 43, .2), 0 2px 5px rgba(69,58,43,.12);
+  transform-style: preserve-3d;
+  will-change: transform, opacity;
 }
 .letter-artwork { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .letter-copy { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; }
@@ -106,47 +110,46 @@ img { display: block; max-width: 100%; }
 .letter-rule { width: 34px; height: 1px; margin: 10px 0 8px; background: var(--gold); }
 .letter-date { font: italic 14px var(--serif); }
 .letter-venue { margin-top: 5px; color: #82786d; font-size: 7px; letter-spacing: .09em; text-transform: uppercase; }
+.envelope-fold { z-index: 3; pointer-events: none; }
+.envelope-fold-left { background: linear-gradient(115deg,#eee4d3,#e6dac7); clip-path: polygon(0 0,55% 50%,0 100%); filter: drop-shadow(1px 0 1px rgba(129,105,72,.12)); }
+.envelope-fold-right { background: linear-gradient(245deg,#f2e9d9,#e5d8c5); clip-path: polygon(100% 0,45% 50%,100% 100%); }
 .envelope-pocket {
-  z-index: 3;
-  background: #bdcbb7;
-  clip-path: polygon(0 0, 50% 57%, 100% 0, 100% 100%, 0 100%);
+  z-index: 4;
+  border-radius: 0 0 3px 3px;
+  background: linear-gradient(160deg,#e9decc,#ddcfba);
+  clip-path: polygon(0 0,50% 59%,100% 0,100% 100%,0 100%);
+  filter: drop-shadow(0 -1px 1px rgba(130,104,69,.18));
 }
 .envelope-flap {
-  z-index: 4;
-  background: #edf1e8;
-  clip-path: polygon(0 0, 100% 0, 50% 61%);
-  transform-origin: 50% 0;
+  z-index: 5;
+  background: linear-gradient(180deg,#f5eee2 0%,#e9ddca 98%);
+  clip-path: polygon(0 0, 100% 0, 50% 64%);
+  transform-origin: top center;
+  transform-style: preserve-3d;
   backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  will-change: transform;
 }
 .envelope-seal {
   position: absolute;
   z-index: 5;
-  top: 43%;
+  top: 49%;
   left: 50%;
   display: grid;
   width: 36px;
   aspect-ratio: 1;
   place-items: center;
-  border: 1px solid #a0ad95;
+  border: 1px solid #c8ac70;
   border-radius: 50%;
-  background: #e8eee3;
-  color: #7a8069;
+  background: radial-gradient(circle at 35% 30%,#e6d3a5,#b18a45 82%);
+  box-shadow: inset 0 1px 3px rgba(255,247,220,.65), 0 2px 5px rgba(94,72,35,.25);
+  color: #fff8e7;
   font: italic 22px var(--serif);
   transform: translate(-50%, -50%);
 }
 .entrance-prompt { margin: 0; color: #797367; font-size: 9px; letter-spacing: .17em; text-transform: uppercase; }
-.entrance-overlay.is-opening { pointer-events: none; animation: entrance-fade .5s 1.55s ease forwards; }
-.is-opening .envelope-flap { animation: envelope-flap-open .85s cubic-bezier(.3,.7,.25,1) forwards; }
-.is-opening .envelope-letter { z-index: 6; animation: invitation-letter-rise 1.15s .38s cubic-bezier(.2,.72,.2,1) forwards; }
-.is-opening .envelope-seal { animation: seal-lift .45s ease-in forwards; }
-@keyframes envelope-flap-open { 0% { transform: rotateX(0); } 100% { transform: rotateX(180deg); } }
-@keyframes invitation-letter-rise {
-  0% { opacity: 0; transform: translate3d(0, 35%, 0) scale(.96); }
-  24% { opacity: 1; }
-  100% { opacity: 1; transform: translate3d(0, -38%, 0) scale(1); }
-}
-@keyframes seal-lift { to { opacity: 0; transform: translate(-50%, -50%) scale(.6); } }
-@keyframes entrance-fade { to { opacity: 0; visibility: hidden; } }
+.entrance-overlay.is-opening { pointer-events: none; }
+@keyframes envelope-float { 0%,100% { translate: 0 0; } 50% { translate: 0 -7px; } }
 
 .site-header {
   position: absolute;
@@ -346,8 +349,7 @@ img { display: block; max-width: 100%; }
 .photo-masonry { columns: 3 230px; column-gap: 18px; }
 .photo-tile { position: relative; display: block; width: 100%; margin: 0 0 18px; padding: 0; overflow: hidden; break-inside: avoid; border: 0; background: #e9e5db; cursor: zoom-in; text-align: left; }
 .photo-tile img { width: 100%; object-fit: cover; transition: transform .65s cubic-bezier(.2,.7,.2,1), filter .5s ease; }
-.photo-tile.portrait img { aspect-ratio: 4 / 5; }
-.photo-tile.landscape img { aspect-ratio: 5 / 3.6; }
+.photo-tile.portrait img, .photo-tile.landscape img { height: auto; aspect-ratio: auto; }
 .photo-tile:hover img { filter: saturate(.92); transform: scale(1.035); }
 .photo-number { position: absolute; right: 12px; bottom: 11px; color: white; font: italic 19px var(--serif); text-shadow: 0 1px 5px rgba(0,0,0,.4); }
 .lightbox { position: fixed; z-index: 50; inset: 0; display: flex; align-items: center; justify-content: center; padding: 60px 80px; background: rgba(36, 36, 31, .94); animation: fade-in .22s ease both; }
