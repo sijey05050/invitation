@@ -136,7 +136,11 @@ function Hero() {
       <div className="hero-content">
         <p className="eyebrow hero-eyebrow">A special day to celebrate</p>
         <span className="hero-rule" aria-hidden="true"><span /></span>
-        <h1 id="hero-title">The Christening of</h1>
+        <h1 id="hero-title">
+          <span className="hero-title-highlight">1st Birthday</span>
+          <span className="hero-title-join">and</span>
+          <span className="hero-title-highlight">Christening of</span>
+        </h1>
         <p className="hero-name">{eventData.babyName}</p>
         <p className="hero-date">{eventData.dateLabel}</p>
         <p className="hero-message">
@@ -454,7 +458,7 @@ function InvitationEntrance({ opening, onOpen, onComplete }: { opening: boolean;
               />
               <span className="letter-copy">
                 <span className="letter-eyebrow">You are warmly invited to</span>
-                <span className="letter-title">The Christening of</span>
+                <span className="letter-title">1st Birthday and Christening of</span>
                 <span className="letter-name">{eventData.babyName}</span>
                 <span className="letter-rule" />
                 <span className="letter-date">{eventData.dateLabel}</span>
